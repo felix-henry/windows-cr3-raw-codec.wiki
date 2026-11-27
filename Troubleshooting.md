@@ -1,20 +1,23 @@
 # Troubleshooting & Verification
 
-## 1. Windows Defender SmartScreen ("Windows protected your PC")
-Because `CR3WICCodec-Setup-x64-v*.exe`, `CR3WICCodec-Setup-arm64-v*.exe`, and `Install.exe` are unsigned open-source builds, Windows SmartScreen may show a warning on first launch:
+## 1. Windows Defender SmartScreen ("Windows protected your PC") & First-Run Scan
+Because `CR3WICCodec-Setup-x64-v*.exe`, `CR3WICCodec-Setup-arm64-v*.exe`, and `Install.exe` are currently unsigned open-source builds, Windows SmartScreen may show a warning on first launch:
 1. Click **More info** (*Weitere Informationen*).
 2. Click **Run anyway** (*Trotzdem ausführen*).
 
+> **Temporary "cannot access the specified path/file" (`Code 5`) on brand-new downloads:** Windows Defender Cloud Protection (*Block at First Sight*) or third-party antivirus tools may briefly lock a freshly downloaded/extracted unsigned `.exe` for a few seconds while scanning. Wait 5–10 seconds and retry, check **File Properties → General → Unblock** (*Zulassen*), or review **Windows Security → Protection history**.
+
 All binaries are built transparently from source via GitHub Actions in this repository and include a `SHA256SUMS.txt` file on each release:
 ```powershell
-Get-FileHash .\CR3WICCodec-Setup-x64-v1.4.0.exe -Algorithm SHA256
+Get-FileHash .\CR3WICCodec-Setup-x64-v*.exe -Algorithm SHA256
 ```
 
-## 2. Offline Installation Without Visual C++ Redistributable
-When online, both `Setup.exe` and `Install.exe` automatically download and install the required **Microsoft Visual C++ 2015–2022 Redistributable** (`x64` or `ARM64`).
-On offline PCs, install it manually first:
-- **x64:** `https://aka.ms/vs/17/release/vc_redist.x64.exe`
-- **ARM64:** `https://aka.ms/vs/17/release/vc_redist.arm64.exe`
+## 2. Standard (Non-Admin) Windows Accounts & Offline VC++ Runtime
+Both `Setup.exe` and `Install.exe` support **per-user installation without Administrator privileges** (`%LocalAppData%\Programs\CR3WICCodec` + `HKEY_CURRENT_USER`), provided the **Microsoft Visual C++ 2015–2022 Redistributable** (`x64` or `ARM64`) is already present on the PC.
+- If the VC++ runtime is missing while online, `Setup.exe` / `Install.exe` offer to download and install it automatically (Microsoft's official VC++ installer requires a one-time UAC elevation).
+- On offline PCs, install it manually first:
+  - **x64:** `https://aka.ms/vs/17/release/vc_redist.x64.exe`
+  - **ARM64:** `https://aka.ms/vs/17/release/vc_redist.arm64.exe`
 
 ## 3. Old pink thumbnails still appear in Explorer
 Windows caches previously generated thumbnails in `%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db`.
@@ -23,10 +26,11 @@ Windows caches previously generated thumbnails in `%LOCALAPPDATA%\Microsoft\Wind
 3. Click **OK** → **Delete Files**.
 
 ## 4. Windows 11 Store "Photos" app still shows a pink tint
-The UWP/Store **Microsoft Photos** app runs in an AppContainer sandbox and may directly invoke `Microsoft.RawImageExtension` instead of external WIC codecs. Windows Explorer, Paint, and classic Win32 WIC viewers use `CR3WICCodec`.
+The UWP/Store **Microsoft Photos** app runs in an AppContainer sandbox and may directly invoke `Microsoft.RawImageExtension` instead of external WIC codecs. Windows Explorer, Paint, and classic Win32 WIC viewers use `CR3WICCodec` automatically alongside `Microsoft.RawImageExtension` without affecting `.CR2`, `.NEF`, `.ARW`, or other RAW formats.
 
-To remove Microsoft's Store Raw Image Extension (run in **Administrator PowerShell**):
+> **Only remove `Microsoft.RawImageExtension` if you specifically need Store Photos for `.CR3` AND do not rely on it for `.CR2` / other camera brands' RAW files:**
 ```powershell
+# Optional (Administrator PowerShell)
 Get-AppxPackage *RawImageExtension* | Remove-AppxPackage
 ```
 

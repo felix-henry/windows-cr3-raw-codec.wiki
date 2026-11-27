@@ -20,8 +20,9 @@ flowchart LR
 - **Stream I/O (`WicIStreamDatastream`):** Implements `LibRaw_abstract_datastream` with a **4× 64 KB (256 KB) aligned LRU cache** over COM `IStream*` for fast random-access metadata/header parsing on NAS shares and SD cards, bypassing cache cleanly for contiguous reads `≥ 128 KB`.
 - **Fast Probe & Preview Offset Cache:** `ProbeStream()` validates ISOBMFF `.CR3` headers directly without starting LibRaw; `ReadHeader()` caches the embedded JPEG preview stream offset (`thumbs_list`) so `GetPreview()` and `FastEmbeddedThumb = 1` decode previews directly via `IStream` without re-initializing LibRaw.
 - **EXIF, GPS & Rating Metadata:** `GetMetadataQueryReader()` and `IWICMetadataBlockReader` expose camera make/model, lens make/model/serial, body serial, ISO, shutter speed, aperture, focal length (incl. 35 mm eq.), exposure bias, flash, white balance, `SubSecTimeOriginal`, copyright, in-camera `xmp:Rating`, and GPS IFD via an in-memory Windows WIC TIFF metadata reader.
-- **Delay-Loaded LibRaw & Version Sync:** Linked with `/DELAYLOAD:libraw.dll`; `EnsureLibRawLoaded()` preloads sibling `vcomp140.dll` and `libraw.dll` using `LOAD_WITH_ALTERED_SEARCH_PATH`. Version metadata (`CR3_VER_*`) flows from `CMakeLists.txt` through `src/Version.h` to both `CR3Codec.rc` and `Registry.cpp`.
-- **Native Setup & Updater:** `Install.exe` and `Uninstall.exe` are statically linked (`/MT`) Win32 apps with `requireAdministrator` UAC manifests, automatic DE/EN localization, in-app VC++ Redistributable download/install, lock-safe `MoveFileExW` DLL replacement, and `ALL APPLICATION PACKAGES` (`S-1-15-2-1`) ACLs.
+- **Delay-Loaded LibRaw & Version Sync:** Linked with `/DELAYLOAD:libraw.dll`; `EnsureLibRawLoaded()` preloads sibling `vcomp140.dll` and `libraw.dll` using `LOAD_WITH_ALTERED_SEARCH_PATH`. Version metadata (`CR3_VER_*`) flows from `CMakeLists.txt` through `src/Version.h` to `CR3Codec.rc`, `tools/Tools.rc`, `Setup.exe`, and `Registry.cpp`.
+- **Dual-Scope COM/WIC Registration (`HKLM` & `HKCU`):** `Registry.cpp` and `DllInstall` (`src/DllMain.cpp` / `src/CR3Codec.def`) support both machine-wide registration (`regsvr32 /s` → `HKLM`) and per-user registration without admin privileges (`regsvr32 /s /n /i:user` → `HKCU`).
+- **Self-Contained Native Setup & Tools (`tools/`):** `Setup.exe` (`tools/setup_app.cpp`), `Install.exe` (`tools/install_app.cpp`), and `Uninstall.exe` (`tools/uninstall_app.cpp`) share `tools/InstallCore.h` and `tools/SetupCommon.h` (statically linked `/MT`, `asInvoker` manifest, native `x64`/`ARM64` host guard, DE/EN localization, `TaskDialog` mode selector, lock-safe `MoveFileExW` replacement, and **Windows Settings → Apps** `Uninstall` registration). `Setup.exe` embeds all files compressed with Windows `LZMS` (`scripts/pack_payload.ps1` + `Cabinet.dll`) inside `RCDATA` and extracts them directly from memory—eliminating `%TEMP%` `.tmp` extraction stubs.
 
 ## Manual PowerShell Install, Update & Uninstall
 All scripts are installed under `C:\Program Files\CR3WICCodec\scripts\` (and bundled in portable ZIPs) and automatically adapt to German or English Windows UI language:
@@ -42,7 +43,6 @@ Optional `-RestartExplorer` on `install.ps1` / `uninstall.ps1` restarts `explore
 **Requirements:**
 - Visual Studio 2022 or 2026 (Desktop development with C++, CMake & Ninja; ARM64 build tools if targeting ARM64)
 - Git
-- Optional: Inno Setup 6 (to build `CR3WICCodec-Setup-<arch>-v*.exe`)
 
 **Build & Package:**
 ```powershell
@@ -53,6 +53,6 @@ This automatically:
 1. Clones `LibRaw` (`master`) into `third_party\LibRaw`
 2. Builds `libraw.dll` with `/openmp` (universal x64/SSE2 or native ARM64)
 3. Builds `CR3WICCodec.dll`, `test_decoder.exe`, `Install.exe`, and `Uninstall.exe`
-4. Packages `dist\CR3WICCodec-<arch>-portable.zip`, `CR3WICCodec-Setup-<arch>-v*.exe` (if Inno Setup is installed), and `dist\SHA256SUMS.txt`
+4. Packages `dist\CR3WICCodec-<arch>-portable.zip`, compresses the `LZMS` payload (`scripts\pack_payload.ps1`), builds standalone `dist\CR3WICCodec-Setup-<arch>-v*.exe`, and writes `dist\SHA256SUMS.txt`
 
-> **CI & Releases:** GitHub Actions builds both **x64** (`windows-latest`) and native **ARM64** (`windows-11-arm`), runs `test_decoder.exe --thumb --meta --preview --transform` on both architectures, merges a unified `SHA256SUMS.txt`, and publishes release notes automatically from `CHANGELOG.md`.
+> **CI & Releases:** GitHub Actions builds both **x64** (`windows-latest`) and native **ARM64** (`windows-11-arm`), runs `test_decoder.exe --thumb --meta --preview --transform` on both architectures, merges a unified `SHA256SUMS.txt`, and builds release notes dynamically by combining the tagged `## vX.Y.Z` section with the single `## Release Downloads Template` in `CHANGELOG.md`.

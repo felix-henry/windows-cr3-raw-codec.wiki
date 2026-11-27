@@ -8,6 +8,7 @@
 
 **Built for Canon photographers on Windows 10 / 11** · **[felixhenry.de](https://felixhenry.de)**
 
-<sub>MIT License · Powered by [LibRaw](https://www.libraw.org/) (LGPL 2.1 / CDDL 1.0)</sub>
+<sub>MIT License · Powered by [LibRaw](https://www.libraw.org/) (LGPL 2.1 / CDDL 1.0)</sub>  
+<sub>Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org)</sub>
 
 </div>

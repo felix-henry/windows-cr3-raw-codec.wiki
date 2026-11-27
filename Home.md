@@ -9,8 +9,8 @@ Welcome to the technical documentation for **Canon CR3 Native WIC Codec (Windows
 
 ## Where It Works & Key Capabilities
 - **Works seamlessly in:** Windows Explorer (Thumbnails, Preview Pane via `Alt+P`, and EXIF/GPS/Rating Details columns), Paint, classic Win32 WIC viewers, and `test_decoder.exe`.
-- **Native x64 & ARM64:** Official releases include native builds and installers for standard **x64** PCs as well as **ARM64** (Snapdragon / Copilot+ Windows 11 PCs).
-- **Zero-hassle Setup:** `Setup.exe` and `Install.exe` automatically localize to German / English, download and install missing Microsoft VC++ 2015–2022 Redistributable runtimes, and support lock-safe in-place upgrades without closing Explorer.
+- **Native x64 & ARM64:** Official releases include native builds and installers for standard **x64** (Intel/AMD) PCs as well as **ARM64** (Snapdragon / Copilot+ Windows 11 PCs).
+- **Zero-hassle Setup (Admin or Standard Account):** `Setup.exe` (`CR3WICCodec-Setup-*-v*.exe`) is a self-contained single-EXE installer with no `%TEMP%` extraction stub, supporting both **per-user installs without Administrator rights** (`%LocalAppData%\Programs\CR3WICCodec` / `HKCU`) and **system-wide Admin installs** (`C:\Program Files\CR3WICCodec` / `HKLM`). Both `Setup.exe` and `Install.exe` automatically localize to German / English, verify architecture (`x64` vs. `ARM64`), auto-install missing Microsoft VC++ 2015–2022 Redistributable runtimes, register cleanly under **Windows Settings → Apps**, and support lock-safe in-place upgrades without closing Explorer.
 - **Notes / Limitations:**
   - **Read-only RAW design:** `.CR3` files are decoded non-destructively (no WIC encoder). Rotating `.CR3` files directly inside Windows Explorer / Photos cannot overwrite the RAW file—use Canon DPP, Lightroom, or darktable (`.xmp` sidecars) for persistent RAW edits.
   - The UWP/Store **Microsoft Photos** app runs in an AppContainer sandbox and may still prefer `Microsoft.RawImageExtension` if installed (see [Troubleshooting](https://github.com/felix-henry/windows-cr3-raw-codec/wiki/Troubleshooting)).
