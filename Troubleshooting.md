@@ -49,5 +49,9 @@ WIC Decoder CLSID    : {D7E4A3B1-5C8F-4A9E-9B2D-6F1A8E3C4D50} (CR3WICCodec MATCH
 ```
 To test an unregistered local build directly without touching the registry:
 ```powershell
-.\test_decoder.exe "C:\Path\To\Photo.CR3" "output.png" --thumb --meta --preview --transform --dll ".\CR3WICCodec.dll"
+.\test_decoder.exe "C:\Path\To\Photo.CR3" "output.png" --thumb --meta --preview --transform --low-stack --dll ".\CR3WICCodec.dll"
 ```
+
+## 7. Windows Explorer crashes when opening `.CR3` folders or memory cards (`0xc00000fd`)
+Versions `v1.5.1` and earlier placed `LibRaw` (`~750 KB`) on the thread stack, which could overflow tight Windows `RTWorkQ.dll` / metadata worker thread stacks (`STATUS_STACK_OVERFLOW`).  
+**Fix:** Update to **`v1.6.0` or newer**, where `LibRaw` is allocated on the heap (`max frame < 1.5 KB`) and existing installations are automatically cleaned up before installing.

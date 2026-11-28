@@ -1,7 +1,8 @@
 # Runtime Tuning via Registry
 
 You can customize LibRaw processing without recompiling by creating `DWORD` values under:
-`HKEY_LOCAL_MACHINE\SOFTWARE\CR3WICCodec`
+- **Per-user (no admin rights needed, takes priority):** `HKEY_CURRENT_USER\SOFTWARE\CR3WICCodec` *(v1.6.0+)*
+- **System-wide (all users):** `HKEY_LOCAL_MACHINE\SOFTWARE\CR3WICCodec`
 
 > **Instant effect:** Changes take effect immediately the next time a `.CR3` file is decoded (no reboot required). Only already-cached Explorer thumbnails need a cache clear via `cleanmgr.exe` → **Thumbnails**.
 
@@ -15,17 +16,18 @@ You can customize LibRaw processing without recompiling by creating `DWORD` valu
 | `OutputBps` | `8` | `8` = 8-bit (`24bppBGR`), `16` = 16-bit (`48bppBGR`) | Enables 16-bit per channel output for compatible WIC editing/imaging workflows (thumbnails remain fast 8-bit) |
 | `OutputColorSpace` | `1` | `1` = sRGB, `2` = Adobe RGB, `3` = Wide Gamut, `4` = ProPhoto RGB, `5` = XYZ, `6` = ACES | Controls LibRaw output color space & gamma curve (`GetColorContexts` reports `sRGB` for `1`, `Adobe RGB` for `2+`) |
 
-### Option A: PowerShell (Administrator)
+### Option A: PowerShell (no admin needed via `HKCU`, or use `HKLM:` as Administrator)
 Example: Enable FBDD light denoising, highlight rebuild, and fast embedded Explorer thumbnails:
 ```powershell
-New-Item -Path "HKLM:\SOFTWARE\CR3WICCodec" -Force | Out-Null
-Set-ItemProperty -Path "HKLM:\SOFTWARE\CR3WICCodec" -Name "ChromaNoiseReduction" -Value 1 -Type DWord
-Set-ItemProperty -Path "HKLM:\SOFTWARE\CR3WICCodec" -Name "HighlightMode" -Value 5 -Type DWord
-Set-ItemProperty -Path "HKLM:\SOFTWARE\CR3WICCodec" -Name "FastEmbeddedThumb" -Value 1 -Type DWord
+New-Item -Path "HKCU:\SOFTWARE\CR3WICCodec" -Force | Out-Null
+Set-ItemProperty -Path "HKCU:\SOFTWARE\CR3WICCodec" -Name "ChromaNoiseReduction" -Value 1 -Type DWord
+Set-ItemProperty -Path "HKCU:\SOFTWARE\CR3WICCodec" -Name "HighlightMode" -Value 5 -Type DWord
+Set-ItemProperty -Path "HKCU:\SOFTWARE\CR3WICCodec" -Name "FastEmbeddedThumb" -Value 1 -Type DWord
 ```
 
 To reset all options back to defaults:
 ```powershell
+Remove-Item -Path "HKCU:\SOFTWARE\CR3WICCodec" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "HKLM:\SOFTWARE\CR3WICCodec" -Recurse -Force -ErrorAction SilentlyContinue
 ```
 

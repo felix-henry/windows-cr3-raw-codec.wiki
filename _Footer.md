@@ -3,7 +3,7 @@
 <div align="center">
 
 [![Website](https://img.shields.io/badge/Website-felixhenry.de-111827?style=for-the-badge&labelColor=1f2937&color=0284c7)](https://felixhenry.de)
-[![Latest Release](https://img.shields.io/github/v/release/felix-henry/windows-cr3-raw-codec?style=for-the-badge&label=Download&color=16a34a)](https://github.com/felix-henry/windows-cr3-raw-codec/releases/latest)
+[![Latest Release](https://img.shields.io/badge/Download-Latest%20Release-16a34a?style=for-the-badge)](https://github.com/felix-henry/windows-cr3-raw-codec/releases/latest)
 [![Repository](https://img.shields.io/badge/GitHub-Repository-24292f?style=for-the-badge)](https://github.com/felix-henry/windows-cr3-raw-codec)
 
 **Built for Canon photographers on Windows 10 / 11** · **[felixhenry.de](https://felixhenry.de)**
